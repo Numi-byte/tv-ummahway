@@ -118,6 +118,16 @@ const timeToMins = (t?: string | null) => {
   const [h, m] = t.slice(0, 5).split(":").map(Number);
   return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null;
 };
+const formatDisplayTime = (t?: string | null) => {
+  if (!t) return "--:--";
+  const mins = timeToMins(t);
+  if (mins == null) return t.slice(0, 5);
+  const hour24 = Math.floor(mins / 60);
+  const minute = mins % 60;
+  const suffix = hour24 >= 12 ? "PM" : "AM";
+  const hour12 = hour24 % 12 || 12;
+  return `${hour12}:${two(minute)} ${suffix}`;
+};
 
 function nowInTz(tz: string | null) {
   const timeZone = tz || "Europe/Rome";
@@ -1018,35 +1028,32 @@ const MasjidSelector: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 noor-bg text-white overflow-hidden">
+    <div className="fixed inset-0 bg-[#041b16] text-white overflow-hidden">
       <div className="noise" />
 
-      {/* Background gradients */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-emerald-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-3xl" />
-      </div>
+      <div className="absolute inset-0 islamic-pattern opacity-25 pointer-events-none" />
+      <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(3,22,18,0.9),rgba(8,48,38,0.88)_52%,rgba(3,23,19,0.94))] pointer-events-none" />
 
       <div className="relative z-10 h-full flex flex-col p-5 lg:p-8">
         {/* Header */}
         <div className="text-center mb-4 lg:mb-5">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/30 mb-3">
-            <div className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-emerald-300 uppercase tracking-[0.25em] text-xs lg:text-sm">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[#0b3026]/80 border border-[#d8a65b]/40 mb-3">
+            <div className="w-3 h-3 rounded-full bg-[#d8a65b] animate-pulse" />
+            <span className="text-[#f2ca84] uppercase tracking-[0.25em] text-xs lg:text-sm">
               TV Display Setup
             </span>
           </div>
 
-          <h1 className="text-3xl lg:text-5xl font-black mb-2">
+          <h1 className="text-3xl lg:text-5xl font-black mb-2 text-[#f4ddb4]">
             Select Your Masjid
           </h1>
           <p className="text-base lg:text-lg text-white/50 max-w-2xl mx-auto">
-            Choose a masjid to display prayer times, announcements, and more
+            Choose a masjid to launch the Next Prayer and Jamaat Times TV display
           </p>
         </div>
 
         {/* Search & Filters */}
-        <div className="mb-4 lg:mb-5 rounded-2xl border border-white/10 bg-white/5 p-3 lg:p-4">
+        <div className="mb-4 lg:mb-5 rounded-md border border-[#b9874d]/35 bg-[#06251e]/80 p-3 lg:p-4 shadow-[0_20px_50px_rgba(0,0,0,0.32)]">
           {/* Search */}
           <div className="relative w-full">
             <input
@@ -1061,7 +1068,7 @@ const MasjidSelector: React.FC = () => {
                   cityButtonRefs.current[activeCityIndex]?.focus();
                 }
               }}
-              className="w-full px-5 py-3 rounded-xl bg-black/20 border border-white/10 text-white placeholder-white/35 text-base lg:text-lg focus:outline-none focus:border-emerald-500/50 focus:bg-white/10 transition-all"
+              className="w-full px-5 py-3 rounded-md bg-black/20 border border-[#2f604f]/80 text-white placeholder-white/35 text-base lg:text-lg focus:outline-none focus:border-[#d8a65b]/70 focus:bg-white/10 transition-all"
             />
             <div className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30">
               <svg
@@ -1096,8 +1103,8 @@ const MasjidSelector: React.FC = () => {
               onFocus={() => setActiveCityIndex(0)}
               className={`whitespace-nowrap px-4 py-2 rounded-lg text-xs lg:text-sm font-semibold transition-all ${
                 !selectedCity
-                  ? "bg-emerald-500 text-emerald-950"
-                  : "bg-white/5 text-white/70 hover:bg-white/10 border border-white/10"
+                  ? "bg-[#d8a65b] text-[#091914]"
+                  : "bg-[#08271f]/85 text-white/70 hover:bg-[#12362c] border border-[#2f604f]/80"
               }`}
             >
               All Cities
@@ -1115,8 +1122,8 @@ const MasjidSelector: React.FC = () => {
                 onFocus={() => setActiveCityIndex(cityIdx + 1)}
                 className={`whitespace-nowrap px-4 py-2 rounded-lg text-xs lg:text-sm font-semibold transition-all ${
                   selectedCity === city
-                    ? "bg-emerald-500 text-emerald-950"
-                    : "bg-white/5 text-white/70 hover:bg-white/10 border border-white/10"
+                    ? "bg-[#d8a65b] text-[#091914]"
+                    : "bg-[#08271f]/85 text-white/70 hover:bg-[#12362c] border border-[#2f604f]/80"
                 }`}
               >
                 {city}
@@ -1161,14 +1168,14 @@ const MasjidSelector: React.FC = () => {
                   onClick={() => selectMasjid(masjid.id)}
                   onFocus={() => setActiveMasjidIndex(index)}
                   tabIndex={index === normalizedActiveMasjidIndex ? 0 : -1}
-                  className="group relative rounded-2xl bg-white/5 border border-white/10 p-5 text-left transition-all hover:bg-white/10 hover:border-emerald-500/30 hover:scale-[1.01] hover:shadow-xl hover:shadow-emerald-500/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-400/60 focus-visible:border-emerald-400"
+                  className="group relative rounded-md bg-[#08271f]/78 border border-[#2f604f]/80 p-5 text-left transition-all hover:bg-[#12362c]/90 hover:border-[#d8a65b]/70 hover:scale-[1.01] hover:shadow-xl hover:shadow-[#d8a65b]/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#d8a65b]/45 focus-visible:border-[#d8a65b]"
                 >
                   {/* Hover glow */}
-                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-emerald-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <div className="absolute inset-0 rounded-md bg-gradient-to-br from-[#d8a65b]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
                   <div className="relative z-10">
                     {/* Icon */}
-                    <div className="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-3 group-hover:bg-emerald-500/20 transition-colors">
+                    <div className="w-11 h-11 rounded-md bg-[#d8a65b]/10 border border-[#d8a65b]/30 flex items-center justify-center mb-3 group-hover:bg-[#d8a65b]/20 transition-colors">
                       <span className="text-xl">🕌</span>
                     </div>
 
@@ -1207,9 +1214,9 @@ const MasjidSelector: React.FC = () => {
                     )}
 
                     {/* Arrow */}
-                    <div className="absolute bottom-5 right-5 w-9 h-9 rounded-full bg-emerald-500/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all transform translate-x-2 group-hover:translate-x-0">
+                    <div className="absolute bottom-5 right-5 w-9 h-9 rounded-full bg-[#d8a65b]/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all transform translate-x-2 group-hover:translate-x-0">
                       <svg
-                        className="w-5 h-5 text-emerald-400"
+                        className="w-5 h-5 text-[#d8a65b]"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -1230,14 +1237,14 @@ const MasjidSelector: React.FC = () => {
         </div>
 
         {/* Footer */}
-        <div className="mt-3 shrink-0 pt-3 flex items-center justify-between border-t border-white/10 text-xs lg:text-sm">
+        <div className="mt-3 shrink-0 pt-3 flex items-center justify-between border-t border-[#b9874d]/30 text-xs lg:text-sm">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center">
-              <span className="text-xs font-bold text-white">UW</span>
+            <div className="w-9 h-9 rounded-md bg-[#d8a65b] flex items-center justify-center">
+              <span className="text-xs font-bold text-[#091914]">UW</span>
             </div>
             <div>
-              <div className="font-semibold text-white">UmmahWay TV</div>
-              <div className="text-white/50">Digital Masjid Display</div>
+              <div className="font-semibold text-[#f4ddb4]">UmmahWay TV</div>
+              <div className="text-white/50">Next Prayer / Jamaat Times</div>
             </div>
           </div>
 
@@ -1681,133 +1688,56 @@ function TVDisplay({
     );
   }
 
-  const todayRows = prayers.filter((p) => p.date === todayKey);
-  const nextPrayerRow = next?.row ?? null;
-  const currentMins = clock.hour * 60 + clock.minute;
-  const currentSecondsOfDay = clock.hour * 3600 + clock.minute * 60 + clock.second;
-  const activePrayer = todayRows.find((row) => {
-    const adhanMins = timeToMins(row.start_time);
-    const jamaatMins = timeToMins(row.jamaat_time);
-    if (adhanMins == null || jamaatMins == null) return false;
-    return currentMins >= adhanMins && currentMins < jamaatMins;
-  });
-
-  const minutesToAdhan = nextPrayerRow
-    ? (timeToMins(nextPrayerRow.start_time) ?? 0) - currentMins
-    : null;
-  const minutesToJamaat = nextPrayerRow
-    ? (timeToMins(nextPrayerRow.jamaat_time) ?? 0) - currentMins
-    : null;
-  const isQuietMode =
-    minutesToJamaat != null && minutesToJamaat >= 0 && minutesToJamaat <= 5;
-  const isPreAdhanMode =
-    !isQuietMode &&
-    minutesToAdhan != null &&
-    minutesToAdhan >= 0 &&
-    minutesToAdhan <= 15;
-  const isPostAdhanMode =
-    !isQuietMode &&
-    minutesToAdhan != null &&
-    minutesToAdhan < 0 &&
-    minutesToJamaat != null &&
-    minutesToJamaat > 0;
-  const isJumuahMode = isFriday && jumuahSlots.length > 0;
-
-  const mainMode: "daily" | "pre-adhan" | "post-adhan" | "jumuah" | "silent" =
-    isQuietMode
-      ? "silent"
-      : isJumuahMode
-      ? "jumuah"
-      : isPostAdhanMode
-      ? "post-adhan"
-      : isPreAdhanMode
-      ? "pre-adhan"
-      : "daily";
-
-  const effectiveCycleSec = Math.max(4, tvSettings?.slide_duration_seconds ?? cycleSec);
-  const announcementIndex = Math.floor(
-    (Date.now() / 1000 / effectiveCycleSec) % Math.max(1, announcements.length)
-  );
-  const activeAnnouncement = announcements[announcementIndex] ?? null;
-  const priority = (activeAnnouncement?.category || "").toLowerCase();
-  const announcementLevel =
-    activeAnnouncement?.is_pinned || priority.includes("urgent")
-      ? "urgent"
-      : priority.includes("important")
-      ? "important"
-      : "standard";
-  const statusChipLabel =
-    mainMode === "jumuah"
-      ? "Jumuah today"
-      : mainMode === "silent"
-      ? "Jamaat in progress"
-      : formatHijriDate(tz).toLowerCase().includes("ramadan")
-      ? "Ramadan mode"
-      : mainMode === "pre-adhan"
-      ? "Silent mode soon"
-      : "Sunrise";
-
-  const nextAdhanSeconds =
-    nextPrayerRow != null
+  const tvTodayRows = prayers.filter((p) => p.date === todayKey);
+  const tvNext = next;
+  const tvNextRow = tvNext?.row ?? null;
+  const tvNextSeconds =
+    tvNextRow != null
       ? Math.max(
           0,
-          ((timeToMins(nextPrayerRow.start_time) ?? currentMins) * 60) -
-            currentSecondsOfDay
+          ((timeToMins(tvNextRow.jamaat_time) ?? clock.hour * 60 + clock.minute) *
+            60) -
+            (clock.hour * 3600 + clock.minute * 60 + clock.second)
         )
       : 0;
-  const nextJamaatSeconds =
-    nextPrayerRow != null
-      ? Math.max(
-          0,
-          ((timeToMins(nextPrayerRow.jamaat_time) ?? currentMins) * 60) -
-            currentSecondsOfDay
-        )
-      : 0;
-  const twoDigitTime = (sec: number) =>
-    `${two(Math.floor(sec / 3600))}:${two(Math.floor((sec % 3600) / 60))}:${two(
-      sec % 60
-    )}`;
-  const ringColor =
-    mainMode === "silent"
-      ? "rgba(255,255,255,0.12)"
-      : mainMode === "jumuah"
-      ? "rgba(251,191,36,0.7)"
-      : mainMode === "post-adhan"
-      ? "rgba(16,185,129,0.75)"
-      : mainMode === "pre-adhan"
-      ? "rgba(52,211,153,0.8)"
-      : "rgba(148,163,184,0.55)";
-  const prayerNameForHero = nextPrayerRow
-    ? PRAYER_LABELS[nextPrayerRow.prayer]
-    : "Next Prayer";
-  const heroTitle =
-    mainMode === "post-adhan"
-      ? "Jamaat begins in"
-      : mainMode === "pre-adhan"
-      ? `${prayerNameForHero} in`
-      : `Next Prayer: ${prayerNameForHero}`;
-  const heroCountdown =
-    mainMode === "post-adhan" ? twoDigitTime(nextJamaatSeconds) : twoDigitTime(nextAdhanSeconds);
-  const hideAnnouncementRail = mainMode === "silent";
-  const deemphasizeAnnouncementRail = mainMode === "post-adhan";
-
-  const gateActive = !isFs; // Only clickable thing is fullscreen gate until fullscreen is active
+  const tvCountdown = {
+    hrs: two(Math.floor(tvNextSeconds / 3600)),
+    mins: two(Math.floor((tvNextSeconds % 3600) / 60)),
+    secs: two(tvNextSeconds % 60),
+  };
+  const tvCycleSec = Math.max(6, tvSettings?.slide_duration_seconds ?? cycleSec);
+  const activeTvPanel =
+    Math.floor(Date.now() / 1000 / tvCycleSec) % 2 === 0 ? "next" : "jamaat";
+  const activePrayerKey = tvNextRow?.prayer ?? null;
+  const displayDate = `${formatGregorianDate(tz)} / ${formatHijriDate(tz)}`;
+  const tvGateActive = !isFs;
+  const tvPanelHeight = stageMetrics.baseHeight - 136;
 
   return (
     <div
       ref={rootRef}
-      className="fixed inset-0 noor-bg text-white overflow-hidden"
+      className="fixed inset-0 bg-[#041b16] text-white overflow-hidden"
       onMouseMove={armHideControls}
       onPointerDown={armHideControls}
     >
+      <div className="absolute inset-0 tv-reference-pattern pointer-events-none" />
       <div className="noise" />
+
+      <button
+        onClick={() => router.push("/")}
+        className={`absolute top-6 left-6 z-50 rounded-md border border-[#c99a5b]/40 bg-[#061f19]/80 px-4 py-3 text-sm font-semibold text-[#e9c98f] shadow-[0_10px_30px_rgba(0,0,0,0.35)] transition-all hover:bg-[#0b3026] ${
+          showControls ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        Change Masjid
+      </button>
 
       <div
         className="absolute inset-0 flex items-center justify-center"
-        style={{ padding: safePadding }}
+        style={{ padding: 0 }}
       >
         <div
-          className="relative overflow-hidden rounded-[28px] border border-white/10 bg-black/10 shadow-[0_30px_100px_rgba(2,6,23,0.7)]"
+          className="relative overflow-hidden border-4 border-[#a7773e] bg-[#041a15] shadow-[0_30px_100px_rgba(0,0,0,0.7)]"
           style={{ width: stageMetrics.width, height: stageMetrics.height }}
         >
           <div
@@ -1818,262 +1748,167 @@ function TVDisplay({
               transform: `scale(${stageMetrics.scale})`,
             }}
           >
-            <div className="absolute inset-0 islamic-pattern opacity-30 pointer-events-none" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_25%_38%,rgba(213,159,84,0.12),transparent_25%),linear-gradient(100deg,#031611_0%,#082d24_47%,#031611_100%)]" />
+            <div className="absolute inset-0 tv-reference-pattern opacity-80" />
 
-            {/* Back to selector button (only after fullscreen) */}
-            <button
-              onClick={() => router.push("/")}
-              className={`absolute top-8 left-8 z-50 glass rounded-2xl px-5 py-3 flex items-center gap-3 text-white/60 hover:text-white hover:bg-white/10 transition-all
-          ${showControls ? "opacity-100" : "opacity-0"}
-        `}
+            <main
+              className="relative grid grid-rows-[1fr] px-16 pb-0 pt-14"
+              style={{ height: tvPanelHeight }}
             >
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 19l-7-7 7-7"
-                />
-              </svg>
-              <span className="font-medium">Change Masjid</span>
-            </button>
-
-            <div className="relative h-full px-10 py-8">
-              <div className="absolute top-8 right-8 z-30">
-                {isJumuahMode && (
-                  <div className="rounded-full border border-amber-200/40 bg-amber-300/10 px-5 py-2 text-sm font-semibold tracking-wide text-amber-100">
-                    {jumuahSlots.length} Jumuahs Today
-                  </div>
-                )}
-              </div>
-              <div className="grid h-full grid-rows-[140px_1fr_130px] gap-5">
-                <div className="glass rounded-3xl px-8 py-5 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs uppercase tracking-[0.3em] text-white/50">Masjid</p>
-                    <p className="text-3xl font-extrabold text-amber-50">{masjid.short_name || masjid.official_name}</p>
-                    {masjid.city && <p className="text-white/50 text-lg">{masjid.city}</p>}
-                    <p className="text-white/40 text-sm mt-1">{tz}</p>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-[88px] leading-[0.9] font-black tracking-tight text-amber-50 tick">
-                      {two(clock.hour)}:{two(clock.minute)}
-                      <span className="text-[34px] text-amber-100/70">:{two(clock.second)}</span>
+              {activeTvPanel === "next" ? (
+                <section className="grid h-full grid-cols-[48%_52%] items-center gap-8">
+                  <div className="flex flex-col items-center justify-center pb-24 text-center">
+                    <div className="uw-logo-mark mb-8" aria-hidden="true" />
+                    <h1 className="text-[84px] font-black uppercase leading-none tracking-[0.03em] text-[#e7b66b] drop-shadow-[0_6px_14px_rgba(0,0,0,0.78)]">
+                      UMMAHWAY
+                    </h1>
+                    <div className="mt-4 flex items-center gap-8 text-[#e7b66b]">
+                      <span className="h-[3px] w-[170px] bg-[#b58045]" />
+                      <span className="text-5xl font-black tracking-[0.12em]">TV</span>
+                      <span className="h-[3px] w-[170px] bg-[#b58045]" />
+                    </div>
+                    <p className="mt-8 text-[28px] font-semibold text-[#f1cd8c]">
+                      Inspiring Faith. Strengthening Ummah.
                     </p>
-                    <p className="text-white/65">{formatGregorianDate(tz)}</p>
-                    <p className="text-white/45 text-sm">Hijri: {formatHijriDate(tz)}</p>
+                    <p className="mt-12 max-w-2xl text-4xl font-bold text-white/88">
+                      {masjid.short_name || masjid.official_name}
+                    </p>
+                    {masjid.city && (
+                      <p className="mt-3 text-2xl text-[#d9bd83]">{masjid.city}</p>
+                    )}
                   </div>
-                  <div className="text-right">
-                    <span className="inline-flex rounded-full border border-emerald-300/30 bg-emerald-400/10 px-4 py-2 text-sm text-emerald-100">
-                      {statusChipLabel}
-                    </span>
-                  </div>
-                </div>
 
-                <div className="grid grid-cols-[34%_66%] gap-5">
-                  <div className="space-y-3">
+                  <div className="flex h-full items-end justify-center">
+                    <div className="tv-arch-panel relative flex h-[870px] w-[640px] flex-col items-center justify-center px-16 pb-24 text-center">
+                      <p className="text-[31px] font-bold uppercase tracking-[0.11em] text-white/86">
+                        Next Prayer
+                      </p>
+                      <h2 className="mt-5 text-[64px] font-black uppercase leading-none text-white">
+                        {activePrayerKey ? PRAYER_LABELS[activePrayerKey] : "Prayer"}
+                      </h2>
+                      <div className="my-8 h-[2px] w-[344px] bg-[#d49a55]/32" />
+                      <p className="text-[28px] font-semibold uppercase tracking-[0.12em] text-white/72">
+                        Jamaat At
+                      </p>
+                      <p className="mt-4 text-[60px] font-black text-white tabular-nums">
+                        {formatDisplayTime(tvNextRow?.jamaat_time)}
+                      </p>
+                      <div className="my-8 h-[2px] w-[430px] bg-[#d49a55]/20" />
+                      <div className="grid grid-cols-3 gap-8 text-[#e7a85c]">
+                        {[
+                          ["HRS", tvCountdown.hrs],
+                          ["MINS", tvCountdown.mins],
+                          ["SECS", tvCountdown.secs],
+                        ].map(([label, value]) => (
+                          <div key={label}>
+                            <p className="text-[58px] font-black tabular-nums">{value}</p>
+                            <p className="mt-2 text-xl font-black text-white/68">{label}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              ) : (
+                <section className="flex h-full flex-col pt-6">
+                  <h1 className="text-[60px] font-black uppercase tracking-[0.02em] text-[#eac382] drop-shadow-[0_4px_8px_rgba(0,0,0,0.65)]">
+                    Jamaat Timings
+                  </h1>
+                  <div className="mt-8 flex items-center gap-9 text-[23px] font-semibold text-white/80">
+                    <span>{masjid.city || masjid.short_name || masjid.official_name}</span>
+                    <span className="text-[#d8a65b]">|</span>
+                    <span>{displayDate}</span>
+                  </div>
+                  <div className="mt-14 grid grid-cols-5 gap-7">
                     {PRAYER_ORDER.map((key) => {
-                      const row = todayRows.find((r) => r.prayer === key);
-                      const isCurrentNext = nextPrayerRow?.prayer === key;
-                      const isActive = activePrayer?.prayer === key;
-                      const cardTone = isCurrentNext || isActive;
+                      const row = tvTodayRows.find((r) => r.prayer === key);
+                      const isNextPrayer = activePrayerKey === key;
                       return (
                         <div
                           key={key}
-                          className={`glass rounded-2xl px-5 py-4 border ${
-                            cardTone
-                              ? "border-emerald-300/40 bg-emerald-300/10"
-                              : "border-white/10"
+                          className={`flex min-h-[560px] flex-col items-center justify-between rounded-[18px] border px-7 py-10 text-center ${
+                            isNextPrayer
+                              ? "border-[#d49a55] bg-[#0c3329]/92 shadow-[0_0_0_3px_rgba(212,154,85,0.23),0_25px_70px_rgba(0,0,0,0.35)]"
+                              : "border-[#255344]/78 bg-[#06231d]/72"
                           }`}
                         >
-                          <div className="flex items-center justify-between">
-                            <p className="text-2xl font-bold tracking-wide">
-                              {key === "dhuhr" && isFriday ? "Dhuhr / Jumuah" : PRAYER_LABELS[key]}
+                          <div>
+                            <h2 className="text-[36px] font-black uppercase text-white">
+                              {PRAYER_LABELS[key]}
+                            </h2>
+                            {isNextPrayer && (
+                              <div className="mx-auto mt-8 h-[3px] w-40 bg-[#d49a55]" />
+                            )}
+                          </div>
+                          <div>
+                            <p className="text-[39px] font-bold text-white/75 tabular-nums">
+                              {formatDisplayTime(row?.start_time)}
                             </p>
-                            <p className="text-xs uppercase text-white/60">
-                              {isActive ? "active" : isCurrentNext ? "next" : "done"}
+                            <p className="mt-12 text-[25px] font-black uppercase tracking-[0.08em] text-white/66">
+                              Jamaat
+                            </p>
+                            <p
+                              className={`mt-4 text-[48px] font-black tabular-nums ${
+                                isNextPrayer ? "text-[#f0b45d]" : "text-white/72"
+                              }`}
+                            >
+                              {formatDisplayTime(row?.jamaat_time)}
                             </p>
                           </div>
-                          <div className="mt-2 flex items-end justify-between">
-                            <p className="text-white/65">Adhan {formatTime(row?.start_time)}</p>
-                            <p className="text-4xl font-black text-amber-100"> {formatTime(row?.jamaat_time)}</p>
-                          </div>
+                          {isNextPrayer ? (
+                            <div className="rounded-md bg-[#edbd6b] px-12 py-3 text-2xl font-black uppercase text-[#1d160b] shadow-[0_2px_10px_rgba(237,189,107,0.28)]">
+                              Next
+                            </div>
+                          ) : (
+                            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/52 text-3xl font-black text-[#06251e]">
+                              ✓
+                            </div>
+                          )}
                         </div>
                       );
                     })}
                   </div>
+                </section>
+              )}
+            </main>
 
-                  <div className="glass rounded-3xl p-8 border border-white/15 relative overflow-hidden">
-                    <div className="absolute -right-28 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full border border-amber-200/25" />
-                    <div className="absolute -right-20 top-1/2 h-56 w-56 -translate-y-1/2 rounded-full border border-emerald-200/30" />
-                    <div
-                      className="absolute right-8 top-8 h-44 w-44 rounded-full"
-                      style={{
-                        background: `conic-gradient(${ringColor} 0deg, ${ringColor} 280deg, rgba(255,255,255,0.06) 280deg 360deg)`,
-                        boxShadow: "0 0 60px rgba(16,185,129,0.15)",
-                      }}
-                    >
-                      <div className="absolute inset-[16px] rounded-full bg-slate-950/85 border border-white/10" />
-                    </div>
-                    {mainMode === "silent" ? (
-                      <div className="h-full flex flex-col items-center justify-center text-center">
-                        <p className="text-5xl font-black text-amber-50">Please straighten the rows</p>
-                        <p className="mt-6 text-3xl text-white/80">Silence your phones</p>
-                        <p className="mt-8 text-white/50 uppercase tracking-[0.3em]">Jamaat in progress</p>
-                      </div>
-                    ) : mainMode === "jumuah" ? (
-                      <div>
-                        <p className="text-white/60 uppercase tracking-[0.3em]">Friday signature mode</p>
-                        <h2 className="mt-2 text-6xl font-black text-amber-50">Jumuah Today</h2>
-                        <div className="mt-8 space-y-4">
-                          {jumuahSlots.map((slot) => (
-                            <div key={slot.id} className="rounded-2xl border border-amber-200/25 bg-amber-300/10 px-6 py-4 flex items-center justify-between">
-                              <div>
-                                <p className="text-2xl font-semibold">{ordinal(slot.slot)} Jumuah</p>
-                                <p className="text-white/65 text-sm">
-                                  Khutbah {formatTime(slot.khutbah_time)}
-                                </p>
-                              </div>
-                              <p className="text-4xl font-black">{formatTime(slot.jamaat_time)}</p>
-                            </div>
-                          ))}
-                        </div>
-                        <p className="mt-6 text-white/55">Khutbah starts around 15 minutes before.</p>
-                      </div>
-                    ) : (
-                      <div className="h-full flex flex-col justify-center">
-                        <p className="text-white/60 uppercase tracking-[0.3em]">Noor Ring mode</p>
-                        <h2 className="mt-2 text-6xl font-black text-amber-50">{heroTitle}</h2>
-                        <p className="mt-6 text-5xl font-black text-emerald-200">
-                          {heroCountdown}
-                        </p>
-                        <p className="mt-4 text-2xl text-white/75">
-                          Adhan {formatTime(nextPrayerRow?.start_time)} • Jamaat at {formatTime(nextPrayerRow?.jamaat_time)}
-                        </p>
-                        {jumuahSlots.length > 0 && (
-                          <div className="mt-7 rounded-2xl border border-amber-200/15 bg-amber-200/5 px-5 py-4">
-                            <p className="text-xs uppercase tracking-[0.25em] text-amber-100/80">
-                              Jumuah timings
-                            </p>
-                            <div className="mt-3 grid grid-cols-1 gap-2">
-                              {jumuahSlots.map((slot) => (
-                                <div key={`daily-jumuah-${slot.id}`} className="flex items-center justify-between text-lg">
-                                  <p className="text-white/85">
-                                    {ordinal(slot.slot)} • Khutbah {formatTime(slot.khutbah_time)}
-                                  </p>
-                                  <p className="font-black text-amber-100">
-                                    {formatTime(slot.jamaat_time)}
-                                  </p>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
+            <nav className="absolute bottom-0 left-0 right-0 grid h-[136px] grid-cols-2 border-t-[3px] border-[#9b6b38]/75 bg-[#031611]/97">
+              {[
+                ["next", "◷", "Next Prayer"],
+                ["jamaat", "▦", "Jamaat Times"],
+              ].map(([key, icon, label]) => (
+                <div
+                  key={key}
+                  className={`flex items-center justify-center gap-5 border-r border-[#8a6136]/40 text-[28px] font-black uppercase tracking-[0.02em] ${
+                    activeTvPanel === key
+                      ? "bg-[linear-gradient(180deg,#102a20,#071d17)] text-white shadow-[inset_0_0_0_3px_rgba(212,154,85,0.72)]"
+                      : "text-[#d39a55]"
+                  }`}
+                >
+                  <span className="text-[36px]">{icon}</span>
+                  <span>{label}</span>
                 </div>
+              ))}
+            </nav>
 
-                {hideAnnouncementRail ? (
-                  <div className="rounded-3xl px-6 py-5 flex items-center justify-center border border-white/5 bg-slate-950/40">
-                    <p className="text-white/45 uppercase tracking-[0.3em]">Jamaat in progress</p>
-                  </div>
-                ) : (
-                  <div
-                    className={`glass rounded-3xl px-6 py-5 flex items-center justify-between border border-white/10 transition-opacity ${
-                      deemphasizeAnnouncementRail ? "opacity-45" : "opacity-100"
-                    }`}
-                  >
-                    <div className="flex items-center gap-4">
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs uppercase tracking-[0.24em] ${
-                          announcementLevel === "urgent"
-                            ? "bg-amber-400/20 text-amber-100"
-                            : announcementLevel === "important"
-                            ? "bg-emerald-400/20 text-emerald-100"
-                            : "bg-white/10 text-white/70"
-                        }`}
-                      >
-                        {announcementLevel}
-                      </span>
-                      <div>
-                        <p className="text-xl font-semibold">
-                          {activeAnnouncement?.title || "No active announcements"}
-                        </p>
-                        {activeAnnouncement?.body ? (
-                          <p className="text-white/60">{activeAnnouncement.body}</p>
-                        ) : (
-                          <p className="text-white/45">Please check back later.</p>
-                        )}
-                      </div>
-                    </div>
-                    <p className="text-sm text-white/55 mr-5">{activeAnnouncement ? "today" : "none"}</p>
-                    <div className="flex items-center gap-3">
-                      <div className="rounded-xl bg-white p-2">
-                        <QRCode value={PLAY_STORE_URL} size={40} />
-                      </div>
-                      <div className="rounded-xl bg-white p-2">
-                        <QRCode value={APPLE_STORE_URL} size={40} />
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* FULLSCREEN GATE OVERLAY (ONLY CLICKABLE THING when not fullscreen) */}
-            {gateActive && (
+            {tvGateActive && (
               <div className="absolute inset-0 z-[200] flex items-center justify-center">
-                {/* Dim */}
                 <div className="absolute inset-0 bg-black/70" />
-
-                {/* The ONLY clickable area */}
                 <button
                   onClick={enterFullscreen}
-                  className="relative z-10 w-full h-full flex items-center justify-center outline-none"
+                  className="relative z-10 flex h-full w-full items-center justify-center outline-none"
                   aria-label="Enter fullscreen"
                 >
-                  <div className="glass rounded-[32px] px-10 py-10 text-center max-w-2xl mx-8 border border-white/10">
-                    <div className="text-7xl mb-6">📺</div>
-                    <h1 className="text-4xl font-black text-white">
+                  <div className="rounded-[18px] border border-[#d8a65b]/55 bg-[#061f19]/95 px-12 py-10 text-center shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
+                    <h1 className="text-5xl font-black text-[#f4ddb4]">
                       Tap to Start Fullscreen
                     </h1>
-                    <p className="mt-4 text-white/60 text-lg leading-relaxed">
-                      This TV display runs in fullscreen for the best experience.
-                      <br />
-                      Press <span className="text-white/80 font-semibold">Enter</span>{" "}
-                      on a remote keyboard, or click once.
+                    <p className="mt-5 text-2xl text-white/70">
+                      UmmahWay TV display for {masjid.short_name || masjid.official_name}
                     </p>
-
-                    {fsError && (
-                      <div className="mt-6 text-amber-300 text-sm">
-                        {fsError}
-                      </div>
-                    )}
-
-                    <div className="mt-10 inline-flex items-center gap-3 px-7 py-4 rounded-2xl bg-emerald-500 text-emerald-950 font-black text-lg">
+                    {fsError && <p className="mt-5 text-[#f0b45d]">{fsError}</p>}
+                    <div className="mx-auto mt-9 w-fit rounded-md bg-[#d8a65b] px-10 py-4 text-2xl font-black text-[#091914]">
                       Enter Fullscreen
-                      <svg
-                        className="w-6 h-6"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"
-                        />
-                      </svg>
-                    </div>
-
-                    <div className="mt-6 text-xs uppercase tracking-[0.35em] text-white/30">
-                      UmmahWay • TV Mode
                     </div>
                   </div>
                 </button>
@@ -2084,4 +1919,5 @@ function TVDisplay({
       </div>
     </div>
   );
+
 }

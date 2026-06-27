@@ -92,3 +92,71 @@ html, body {
   background-size: auto, auto, 180px 180px;
   background-repeat: no-repeat, no-repeat, repeat;
 }
+
+.tv-reference-pattern {
+  background-image:
+    radial-gradient(circle at 20% 24%, rgba(217, 166, 91, 0.10), transparent 34%),
+    radial-gradient(circle at 72% 44%, rgba(217, 166, 91, 0.08), transparent 38%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'%3E%3Cg fill='none' stroke='rgba(211,154,85,0.20)' stroke-width='1'%3E%3Cpath d='M46 3l12 12v18l18 13-18 13v18L46 89 34 77V59L16 46l18-13V15z'/%3E%3Cpath d='M46 15l10 10v14l14 7-14 7v14L46 77 36 67V53l-14-7 14-7V25z' opacity='.58'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: auto, auto, 92px 92px;
+  background-repeat: no-repeat, no-repeat, repeat;
+}
+
+.uw-logo-mark {
+  position: relative;
+  width: 148px;
+  height: 160px;
+  color: #e7b66b;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.55));
+}
+
+.uw-logo-mark::before {
+  content: "";
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  bottom: 12px;
+  height: 118px;
+  border: 12px solid currentColor;
+  border-bottom-width: 10px;
+  border-radius: 70px 70px 10px 10px;
+  clip-path: polygon(0 32%, 50% 0, 100% 32%, 100% 100%, 0 100%);
+}
+
+.uw-logo-mark::after {
+  content: "";
+  position: absolute;
+  left: 56px;
+  bottom: 12px;
+  width: 36px;
+  height: 86px;
+  border: 10px solid currentColor;
+  border-bottom: 0;
+  border-radius: 28px 28px 0 0;
+  box-shadow:
+    -46px 40px 0 -35px currentColor,
+    46px 40px 0 -35px currentColor,
+    0 -62px 0 -13px currentColor;
+}
+
+.tv-arch-panel {
+  background:
+    linear-gradient(180deg, rgba(6, 43, 34, 0.88), rgba(3, 21, 17, 0.94));
+  border: 8px solid #d49a55;
+  border-bottom-width: 4px;
+  border-radius: 320px 320px 18px 18px;
+  box-shadow:
+    inset 0 0 0 8px rgba(4, 28, 22, 0.94),
+    inset 0 0 0 13px rgba(212, 154, 85, 0.32),
+    0 0 55px rgba(212, 154, 85, 0.16);
+}
+
+.tv-arch-panel::before {
+  content: "";
+  position: absolute;
+  inset: 24px;
+  border: 3px solid rgba(212, 154, 85, 0.38);
+  border-bottom-color: rgba(212, 154, 85, 0.18);
+  border-radius: 300px 300px 12px 12px;
+  pointer-events: none;
+}
