@@ -72,10 +72,10 @@
 @keyframes uw-fade { from { opacity: 0; transform: translateY(calc(var(--u) * 0.8)); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .uw-panel { animation: none; } }
 .uw-panel h2 { margin-top: calc(var(--u) * 0.6); font-size: calc(var(--u) * 4); font-weight: 600; line-height: 1.12; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
-.uw-panel p { margin-top: calc(var(--u) * 0.6); color: var(--muted); font-size: calc(var(--u) * 2.7); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.uw-panel > p:not(.uw-label) { margin-top: calc(var(--u) * 0.6); color: var(--muted); font-size: calc(var(--u) * 2.7); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .uw-slots { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.2) calc(var(--u) * 4); margin-top: calc(var(--u) * 0.8); }
-.uw-slot { font-size: calc(var(--u) * 5); font-weight: 650; line-height: 1.1; }
-.uw-slot small { display: block; margin-top: calc(var(--u) * 0.4); color: var(--muted); font-size: 0.46em; font-weight: 500; }
+.uw-slot { font-size: calc(var(--u) * 4.2); font-weight: 650; line-height: 1.1; }
+.uw-slot small { display: block; margin-top: calc(var(--u) * 0.4); color: var(--muted); font-size: 0.5em; font-weight: 500; line-height: 1.2; }
 .uw-qr { display: flex; align-items: center; gap: calc(var(--u) * 2.2); }
 .uw-qr > div:first-child { padding: calc(var(--u) * 1); border-radius: calc(var(--u) * 1.2); background: #fff; line-height: 0; }
 .uw-qr svg { width: calc(var(--u) * 10.5); height: calc(var(--u) * 10.5); }
@@ -103,7 +103,7 @@
   .uw-prayer { font-size: 6vw; } .uw-adhan { font-size: 5vw; } .uw-jamaah { font-size: 7vw; }
   .uw-row { padding-block: 3.2vw; }
   .uw-label { font-size: 3.4vw; } .uw-city, .uw-dates { font-size: 4vw; }
-  .uw-panel h2 { font-size: 6vw; } .uw-panel p { font-size: 4.2vw; } .uw-slot { font-size: 7vw; }
+  .uw-panel h2 { font-size: 6vw; } .uw-panel > p:not(.uw-label) { font-size: 4.2vw; } .uw-slot { font-size: 7vw; }
   .uw-qr { margin-top: 5vw; } .uw-qr svg { width: 26vw; height: 26vw; } .uw-qr strong { font-size: 4.4vw; } .uw-qr span { font-size: 3.6vw; }
   .uw-controls { position: static; opacity: 1; margin-top: 5vw; }
 }
