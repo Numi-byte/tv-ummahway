@@ -1,0 +1,15 @@
+.uw-pick { min-height: 100dvh; background: linear-gradient(160deg, #0a3d30, #062a21); color: #f7f4ec; font-family: "Inter Variable", system-ui, sans-serif; padding: clamp(1.5rem, 5vw, 4rem); }
+.uw-pick-inner { max-width: 60rem; margin-inline: auto; }
+.uw-pick-kicker { color: #e6cf9a; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; }
+.uw-pick h1 { margin-top: 0.6rem; font: 600 clamp(2rem, 5vw, 3.4rem)/1.05 "Cormorant Garamond Variable", Georgia, serif; }
+.uw-pick-sub { margin-top: 0.6rem; color: rgb(247 244 236 / 0.68); }
+.uw-pick-search { display: grid; gap: 0.4rem; margin-top: 2rem; font-size: 0.85rem; font-weight: 600; color: rgb(247 244 236 / 0.8); }
+.uw-pick-search input { height: 3.4rem; padding-inline: 1rem; border: 1px solid rgb(230 207 154 / 0.3); border-radius: 0.9rem; background: rgb(255 255 255 / 0.06); color: #f7f4ec; font-size: 1.1rem; outline: none; }
+.uw-pick-search input:focus { border-color: #e6cf9a; box-shadow: 0 0 0 4px rgb(230 207 154 / 0.18); }
+.uw-pick ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.8rem; margin-top: 1.4rem; }
+.uw-pick li button { display: grid; gap: 0.25rem; width: 100%; min-height: 5.2rem; padding: 1rem 1.1rem; border: 1px solid rgb(230 207 154 / 0.22); border-radius: 0.9rem; background: rgb(255 255 255 / 0.055); color: inherit; text-align: start; cursor: pointer; }
+.uw-pick li button:hover, .uw-pick li button:focus-visible { border-color: #e6cf9a; background: rgb(230 207 154 / 0.12); outline: none; }
+.uw-pick li strong { font: 600 1.35rem/1.15 "Cormorant Garamond Variable", Georgia, serif; }
+.uw-pick li span { color: rgb(247 244 236 / 0.68); font-size: 0.88rem; }
+.uw-pick-help { margin-top: 2rem; color: rgb(247 244 236 / 0.6); font-size: 0.88rem; }
+.uw-pick kbd { padding: 0.1rem 0.4rem; border: 1px solid rgb(230 207 154 / 0.4); border-radius: 0.3rem; font: inherit; }
