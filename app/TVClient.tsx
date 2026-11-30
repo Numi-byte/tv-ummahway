@@ -1521,7 +1521,7 @@ function TVDisplay({
 
       const nowIso = new Date().toISOString();
       const { data: a } = await supabase
-        .from("public.masjid_announcements")
+        .from("masjid_announcements")
         .select("id,title,body,category,is_pinned,starts_at,ends_at")
         .eq("masjid_id", mId)
         .or(`starts_at.is.null,starts_at.lte.${nowIso}`)
@@ -1531,14 +1531,14 @@ function TVDisplay({
       if (alive.current) setAnnouncements((a ?? []) as AnnouncementRow[]);
 
       const { data: s } = await supabase
-        .from("public.masjid_tv_settings")
+        .from("masjid_tv_settings")
         .select("masjid_id,slide_duration_seconds,enabled_slides,theme")
         .eq("masjid_id", mId)
         .maybeSingle();
       if (alive.current) setTvSettings((s as TVSettingsRow | null) ?? null);
 
       const { data: j } = await supabase
-        .from("public.masjid_jumuah_times")
+        .from("masjid_jumuah_times")
         .select(
           "id,slot,khutbah_time,jamaat_time,language,notes,valid_from,valid_to"
         )
