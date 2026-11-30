@@ -153,6 +153,26 @@ export function nextPrayer(
   return null;
 }
 
+/** How far we are between the previous jamaʿah and the next one, from 0 to 1. */
+export function prayerProgress(
+  rows: PrayerRow[],
+  now: { date: string; hour: number; minute: number; second: number },
+  upcoming: NextPrayer | null,
+) {
+  if (!upcoming) return 0;
+  const nowSeconds = now.hour * 3600 + now.minute * 60 + now.second;
+  const today = PRAYERS
+    .map((key) => toMinutes(rows.find((r) => r.date === now.date && r.prayer === key)?.jamaat_time))
+    .filter((minutes): minutes is number => minutes != null)
+    .map((minutes) => minutes * 60);
+  const earlier = today.filter((seconds) => seconds <= nowSeconds);
+  // Before Fajr the previous jamaʿah was last night's ʿIshāʾ; today's time is close enough.
+  const previous = earlier.length > 0 ? Math.max(...earlier) : today.length > 0 ? Math.max(...today) - 86400 : null;
+  if (previous == null) return 0;
+  const span = nowSeconds - previous + upcoming.secondsLeft;
+  return span > 0 ? Math.min(1, Math.max(0, (nowSeconds - previous) / span)) : 0;
+}
+
 /** "1 h 25 min", "25 min", or the "now" word in the last minute. */
 export function formatCountdown(secondsLeft: number, copy: DisplayCopy) {
   if (secondsLeft < 60) return copy.now;

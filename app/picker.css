@@ -1,15 +1,31 @@
-.uw-pick { min-height: 100dvh; background: linear-gradient(160deg, #0a3d30, #062a21); color: #f7f4ec; font-family: "Inter Variable", system-ui, sans-serif; padding: clamp(1.5rem, 5vw, 4rem); }
-.uw-pick-inner { max-width: 60rem; margin-inline: auto; }
-.uw-pick-kicker { color: #e6cf9a; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; }
-.uw-pick h1 { margin-top: 0.6rem; font: 600 clamp(2rem, 5vw, 3.4rem)/1.05 "Cormorant Garamond Variable", Georgia, serif; }
-.uw-pick-sub { margin-top: 0.6rem; color: rgb(247 244 236 / 0.68); }
-.uw-pick-search { display: grid; gap: 0.4rem; margin-top: 2rem; font-size: 0.85rem; font-weight: 600; color: rgb(247 244 236 / 0.8); }
-.uw-pick-search input { height: 3.4rem; padding-inline: 1rem; border: 1px solid rgb(230 207 154 / 0.3); border-radius: 0.9rem; background: rgb(255 255 255 / 0.06); color: #f7f4ec; font-size: 1.1rem; outline: none; }
-.uw-pick-search input:focus { border-color: #e6cf9a; box-shadow: 0 0 0 4px rgb(230 207 154 / 0.18); }
-.uw-pick ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.8rem; margin-top: 1.4rem; }
-.uw-pick li button { display: grid; gap: 0.25rem; width: 100%; min-height: 5.2rem; padding: 1rem 1.1rem; border: 1px solid rgb(230 207 154 / 0.22); border-radius: 0.9rem; background: rgb(255 255 255 / 0.055); color: inherit; text-align: start; cursor: pointer; }
-.uw-pick li button:hover, .uw-pick li button:focus-visible { border-color: #e6cf9a; background: rgb(230 207 154 / 0.12); outline: none; }
-.uw-pick li strong { font: 600 1.35rem/1.15 "Cormorant Garamond Variable", Georgia, serif; }
-.uw-pick li span { color: rgb(247 244 236 / 0.68); font-size: 0.88rem; }
-.uw-pick-help { margin-top: 2rem; color: rgb(247 244 236 / 0.6); font-size: 0.88rem; }
-.uw-pick kbd { padding: 0.1rem 0.4rem; border: 1px solid rgb(230 207 154 / 0.4); border-radius: 0.3rem; font: inherit; }
+/* Shown before a masjid is chosen: the night sky, a search field and the list. */
+.uw-pick { position: relative; min-height: 100dvh; overflow: hidden; background: linear-gradient(180deg, #060a18 0%, #0d1730 55%, #18284c 100%); color: #fff; font-family: "Inter Variable", "Noto Sans Arabic Variable", system-ui, sans-serif; padding: clamp(1.5rem, 5vw, 4.5rem); }
+.uw-pick::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 27% 42%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 41% 12%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 56% 30%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 67% 9%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 88% 44%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 7% 55%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 93% 14%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 34% 62%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 74% 58%, #fff 50%, transparent 51%);
+}
+/* The moon, only where there is room beside the list. */
+@media (min-width: 90rem) {
+  .uw-pick::after { content: ""; position: absolute; inset-block-start: 7rem; inset-inline-end: calc((100vw - 64rem) / 4 - 2.75rem); width: 5.5rem; aspect-ratio: 1; border-radius: 50%; background: #f4f1e4; opacity: 0.8; box-shadow: 0 0 0 1.4rem rgb(214 224 255 / 0.08), 0 0 8rem 3rem rgb(214 224 255 / 0.18); pointer-events: none; }
+}
+.uw-pick-inner { position: relative; z-index: 1; max-width: 64rem; margin-inline: auto; }
+.uw-pick-kicker { display: inline-flex; align-items: center; min-height: 2rem; padding-inline: 0.9rem; border: 1px solid rgb(255 255 255 / 0.28); border-radius: 999px; background: rgb(255 255 255 / 0.1); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.uw-pick h1 { max-width: 16ch; margin-top: 1.2rem; font: 700 clamp(2.2rem, 6vw, 4.4rem)/1 "Bricolage Grotesque Variable", system-ui, sans-serif; letter-spacing: -0.035em; }
+.uw-pick-sub { margin-top: 1rem; color: rgb(255 255 255 / 0.74); font-size: 1.05rem; }
+.uw-pick-search { display: grid; gap: 0.5rem; margin-top: 2.2rem; font-size: 0.85rem; font-weight: 600; color: rgb(255 255 255 / 0.8); }
+.uw-pick-search input { height: 3.6rem; padding-inline: 1.4rem; border: 1px solid rgb(255 255 255 / 0.24); border-radius: 999px; background: rgb(8 14 28 / 0.45); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff; font-size: 1.1rem; outline: none; }
+.uw-pick-search input::placeholder { color: rgb(255 255 255 / 0.5); }
+.uw-pick-search input:focus { border-color: #8fe9dc; box-shadow: 0 0 0 4px rgb(143 233 220 / 0.22); }
+.uw-pick ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 0.9rem; margin-top: 1.4rem; }
+.uw-pick li button { display: grid; gap: 0.3rem; width: 100%; min-height: 5.6rem; padding: 1.1rem 1.3rem; border: 1px solid rgb(255 255 255 / 0.18); border-radius: 1.4rem; background: rgb(8 14 28 / 0.38); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: inherit; text-align: start; cursor: pointer; transition: border-color 0.18s, background-color 0.18s; }
+.uw-pick li button:hover, .uw-pick li button:focus-visible { border-color: #8fe9dc; background: rgb(143 233 220 / 0.14); outline: none; }
+.uw-pick li strong { font: 700 1.3rem/1.15 "Bricolage Grotesque Variable", "Noto Sans Arabic Variable", system-ui, sans-serif; letter-spacing: -0.02em; }
+.uw-pick li span { color: rgb(255 255 255 / 0.72); font-size: 0.9rem; }
+.uw-pick-note { margin-top: 1.4rem; color: rgb(255 255 255 / 0.8); }
+.uw-pick-help { margin-top: 2.2rem; color: rgb(255 255 255 / 0.7); font-size: 0.9rem; }
+.uw-pick kbd { padding: 0.1rem 0.5rem; border: 1px solid rgb(255 255 255 / 0.4); border-radius: 0.4rem; font: inherit; }

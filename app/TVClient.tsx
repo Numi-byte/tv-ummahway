@@ -11,5 +11,5 @@ export default function TVClient() {
   // Without a masjid in the address, show the picker.
   if (!masjidId) return <Picker />;
 
-  return <Display masjidId={masjidId} langParam={params.get("lang")} tzParam={params.get("tz")} />;
+  return <Display masjidId={masjidId} langParam={params.get("lang")} tzParam={params.get("tz")} skyParam={params.get("sky")} />;
 }
