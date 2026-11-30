@@ -65,8 +65,8 @@ export default function Picker() {
           <span>Cerca · Search</span>
           <input type="search" autoFocus dir="auto" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Bolzano, Masjid Via Torino…" />
         </label>
-        {failed && !masjids && <p role="alert">Could not load the list. Check the connection and reload.</p>}
-        {!masjids && !failed && <p aria-busy="true">…</p>}
+        {failed && !masjids && <p className="uw-pick-note" role="alert">Could not load the list. Check the connection and reload.</p>}
+        {!masjids && !failed && <p className="uw-pick-note" aria-busy="true">…</p>}
         <ul>
           {visible.map((masjid) => (
             <li key={masjid.id}>
@@ -77,7 +77,7 @@ export default function Picker() {
             </li>
           ))}
         </ul>
-        {masjids && visible.length === 0 && <p>Nessuna moschea trovata · No masjid found</p>}
+        {masjids && visible.length === 0 && <p className="uw-pick-note">Nessuna moschea trovata · No masjid found</p>}
         <p className="uw-pick-help">
           Apri il link, premi <kbd>F</kbd> per lo schermo intero e lascia la pagina aperta: si aggiorna da sola.
         </p>

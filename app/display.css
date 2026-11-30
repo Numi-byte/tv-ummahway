@@ -1,109 +1,194 @@
-@import "@fontsource-variable/cormorant-garamond";
+@import "@fontsource-variable/bricolage-grotesque";
 @import "@fontsource-variable/inter";
-@import "@fontsource/amiri/400.css";
-@import "@fontsource/amiri/700.css";
+@import "@fontsource-variable/noto-sans-arabic";
 
-/* UmmahWay wall display. Sizes are in viewport units so the layout reads the
-   same on any 16:9 screen; everything important is visible at all times. */
+/* UmmahWay wall display ("Daylight"). The background is the sky where the
+   masjid is; everything sits on it in white, with dark glass panels. Sizes are
+   in --u so the layout reads the same on any 16:9 screen, and everything
+   important is visible at all times. */
 .uw-tv {
-  --forest: #0a3d30;
-  --forest-deep: #062a21;
-  --panel: rgb(255 255 255 / 0.055);
-  --line: rgb(230 207 154 / 0.22);
-  --paper: #f7f4ec;
-  --muted: rgb(247 244 236 / 0.68);
-  --gold: #e6cf9a;
+  --ink: #fff;
+  --muted: rgb(255 255 255 / 0.74);
+  --mint: #8fe9dc;
+  --glass: rgb(8 14 28 / 0.38);
+  --glass-line: rgb(255 255 255 / 0.18);
   --u: min(1vh, 0.5625vw); /* one unit = 1% of a 16:9 frame's height */
+  --font-text: "Inter Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
   position: fixed;
   inset: 0;
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: calc(var(--u) * 2.6);
-  padding: calc(var(--u) * 4) calc(var(--u) * 5);
-  background:
-    radial-gradient(120% 90% at 85% 0%, rgb(15 92 70 / 0.55), transparent 60%),
-    linear-gradient(160deg, var(--forest), var(--forest-deep));
-  color: var(--paper);
-  font-family: "Inter Variable", system-ui, sans-serif;
-  font-size: calc(var(--u) * 2.4);
+  grid-template-rows: auto minmax(0, 0.96fr) minmax(0, 1fr) auto;
+  gap: calc(var(--u) * 2.4);
+  padding: calc(var(--u) * 3.6) calc(var(--u) * 5);
+  background: #060a18;
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: calc(var(--u) * 2.6);
   overflow: hidden;
   cursor: none;
 }
 .uw-tv.is-active { cursor: default; }
-.uw-tv [lang="ar"], .uw-tv[dir="rtl"] { font-family: Amiri, "Inter Variable", serif; }
-.uw-tv .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; direction: ltr; unicode-bidi: isolate; font-family: "Inter Variable", system-ui, sans-serif; }
-.uw-tv .serif { font-family: "Cormorant Garamond Variable", Georgia, serif; }
-.uw-tv[dir="rtl"] .serif { font-family: Amiri, serif; }
+.uw-tv .display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.03em; }
+.uw-tv[dir="rtl"] .display { letter-spacing: 0; }
+.uw-tv [lang="ar"] { font-family: "Noto Sans Arabic Variable", var(--font-text); letter-spacing: 0; }
+.uw-tv .num { font-family: "Inter Variable", system-ui, sans-serif; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; direction: ltr; unicode-bidi: isolate; }
+.uw-head, .uw-now, .uw-tiles, .uw-strip { position: relative; z-index: 1; }
 
-.uw-head { display: flex; align-items: flex-end; justify-content: space-between; gap: calc(var(--u) * 4); padding-bottom: calc(var(--u) * 2.2); border-bottom: 1px solid var(--line); }
-.uw-name { font-size: calc(var(--u) * 6.4); font-weight: 600; line-height: 1.02; letter-spacing: -0.01em; }
-.uw-city { margin-top: calc(var(--u) * 0.8); color: var(--gold); font-size: calc(var(--u) * 2.3); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
-.uw-tv[dir="rtl"] .uw-city { letter-spacing: 0; }
-.uw-dates { text-align: end; color: var(--muted); font-size: calc(var(--u) * 2.5); line-height: 1.45; white-space: nowrap; }
-.uw-dates strong { display: block; color: var(--paper); font-weight: 500; }
+/* ---- Sky: one gradient per phase, the sun or moon, stars at night -------- */
+.uw-tv {
+  --sky: linear-gradient(180deg, #060a18 0%, #0d1730 55%, #18284c 100%);
+  --orb: #f4f1e4; --orb-glow: rgb(214 224 255 / 0.2); --orb-x: 66%; --orb-y: 4%; --orb-size: 9; --stars: 1;
+}
+.uw-tv[data-sky="dawn"] {
+  --sky: linear-gradient(180deg, #131a44 0%, #3f3672 42%, #a9587c 76%, #ee9a6c 100%);
+  --orb: #ffd9a8; --orb-glow: rgb(255 190 130 / 0.4); --orb-x: 20%; --orb-y: 92%; --orb-size: 13; --stars: 0.35;
+}
+.uw-tv[data-sky="day"] {
+  --sky: linear-gradient(180deg, #0f4a96 0%, #1f6cc0 55%, #4f9be0 100%);
+  --orb: #fff6d8; --orb-glow: rgb(255 244 200 / 0.34); --orb-x: 64%; --orb-y: 2%; --orb-size: 12; --stars: 0;
+}
+.uw-tv[data-sky="golden"] {
+  --sky: linear-gradient(180deg, #1c4680 0%, #5a5f8e 44%, #c97f52 80%, #f3b765 100%);
+  --orb: #ffe2a6; --orb-glow: rgb(255 196 110 / 0.42); --orb-x: 82%; --orb-y: 72%; --orb-size: 13; --stars: 0;
+}
+.uw-tv[data-sky="dusk"] {
+  --sky: linear-gradient(180deg, #171240 0%, #4c2766 44%, #b4465d 78%, #f0854e 100%);
+  --orb: #ffc08a; --orb-glow: rgb(255 140 90 / 0.42); --orb-x: 84%; --orb-y: 94%; --orb-size: 14; --stars: 0.3;
+}
+.uw-sky { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: var(--sky); }
+/* The sun or moon is a soft glow, never a hard disc: every part of the screen
+   carries text, and a prayer hall wants a calm picture. */
+.uw-sky-orb {
+  position: absolute;
+  left: var(--orb-x);
+  top: var(--orb-y);
+  width: calc(var(--u) * var(--orb-size) * 5);
+  height: calc(var(--u) * var(--orb-size) * 5);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, var(--orb) 0%, var(--orb-glow) 22%, transparent 68%);
+  opacity: 0.5;
+}
+.uw-sky-stars {
+  position: absolute;
+  inset: 0;
+  opacity: var(--stars);
+  background-image:
+    radial-gradient(calc(var(--u) * 0.22) calc(var(--u) * 0.22) at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(calc(var(--u) * 0.16) calc(var(--u) * 0.16) at 27% 42%, #fff 50%, transparent 51%),
+    radial-gradient(calc(var(--u) * 0.22) calc(var(--u) * 0.22) at 41% 12%, #fff 50%, transparent 51%),
+    radial-gradient(calc(var(--u) * 0.16) calc(var(--u) * 0.16) at 56% 6%, #fff 50%, transparent 51%),
+    radial-gradient(calc(var(--u) * 0.22) calc(var(--u) * 0.22) at 67% 16%, #fff 50%, transparent 51%),
+    radial-gradient(calc(var(--u) * 0.16) calc(var(--u) * 0.16) at 88% 44%, #fff 50%, transparent 51%),
+    radial-gradient(calc(var(--u) * 0.16) calc(var(--u) * 0.16) at 7% 55%, #fff 50%, transparent 51%),
+    radial-gradient(calc(var(--u) * 0.22) calc(var(--u) * 0.22) at 93% 14%, #fff 50%, transparent 51%),
+    radial-gradient(calc(var(--u) * 0.16) calc(var(--u) * 0.16) at 34% 62%, #fff 50%, transparent 51%),
+    radial-gradient(calc(var(--u) * 0.16) calc(var(--u) * 0.16) at 74% 58%, #fff 50%, transparent 51%);
+}
+/* A dark veil keeps white text readable on every phase and calms the colours
+   for a prayer hall. */
+.uw-sky-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(4 8 20 / 0.42), rgb(4 8 20 / 0.34) 45%, rgb(4 8 20 / 0.48)); }
 
-.uw-body { display: grid; grid-template-columns: 0.82fr 1.18fr; gap: calc(var(--u) * 3.2); min-height: 0; }
-.uw-side { display: grid; grid-template-rows: auto 1fr; gap: calc(var(--u) * 2.6); min-height: 0; }
-.uw-clock { font-size: calc(var(--u) * 19); font-weight: 600; line-height: 0.9; letter-spacing: -0.03em; }
-.uw-clock small { font-size: 0.34em; font-weight: 500; color: var(--muted); margin-inline-start: 0.25em; letter-spacing: 0; }
-.uw-next { display: flex; flex-direction: column; justify-content: center; padding: calc(var(--u) * 3.2) calc(var(--u) * 3.6); border: 1px solid var(--line); border-radius: calc(var(--u) * 2.4); background: var(--panel); }
-.uw-label { color: var(--gold); font-size: calc(var(--u) * 2.1); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
+.uw-glass { border: 1px solid var(--glass-line); border-radius: calc(var(--u) * 2.6); background: var(--glass); backdrop-filter: blur(calc(var(--u) * 1.6)); -webkit-backdrop-filter: blur(calc(var(--u) * 1.6)); }
+.uw-label { color: var(--muted); font-size: calc(var(--u) * 2.2); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.2; }
 .uw-tv[dir="rtl"] .uw-label { letter-spacing: 0; font-size: calc(var(--u) * 2.6); }
-.uw-next-name { margin-top: calc(var(--u) * 1); font-size: calc(var(--u) * 7.4); font-weight: 600; line-height: 1; }
-.uw-next-time { margin-top: calc(var(--u) * 1.4); font-size: calc(var(--u) * 10.5); font-weight: 650; line-height: 1; color: var(--gold); }
-.uw-next-left { margin-top: calc(var(--u) * 1.6); font-size: calc(var(--u) * 3.3); color: var(--muted); }
 
-.uw-table { display: grid; grid-template-rows: auto repeat(5, 1fr); min-height: 0; border: 1px solid var(--line); border-radius: calc(var(--u) * 2.4); background: var(--panel); overflow: hidden; }
-.uw-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr; align-items: center; padding-inline: calc(var(--u) * 3.6); border-top: 1px solid rgb(255 255 255 / 0.07); }
-.uw-row.head { border-top: 0; padding-block: calc(var(--u) * 1.6); background: rgb(0 0 0 / 0.16); }
-.uw-row > :not(:first-child) { text-align: end; }
-.uw-prayer { display: flex; align-items: baseline; gap: calc(var(--u) * 1.6); font-size: calc(var(--u) * 5); font-weight: 600; }
-.uw-prayer span[lang="ar"] { color: var(--muted); font-size: 0.62em; font-weight: 400; }
-.uw-adhan { font-size: calc(var(--u) * 4.4); color: var(--muted); }
-.uw-jamaah { font-size: calc(var(--u) * 6); font-weight: 650; }
-.uw-row.is-next { background: linear-gradient(90deg, rgb(230 207 154 / 0.2), rgb(230 207 154 / 0.06)); box-shadow: inset calc(var(--u) * 0.7) 0 0 var(--gold); }
-.uw-tv[dir="rtl"] .uw-row.is-next { box-shadow: inset calc(var(--u) * -0.7) 0 0 var(--gold); background: linear-gradient(270deg, rgb(230 207 154 / 0.2), rgb(230 207 154 / 0.06)); }
-.uw-row.is-next .uw-jamaah { color: var(--gold); }
-.uw-row.is-past { opacity: 0.55; }
-.uw-empty { display: grid; place-items: center; padding: calc(var(--u) * 4); text-align: center; color: var(--muted); font-size: calc(var(--u) * 3.2); grid-row: 2 / -1; }
+/* ---- Top row: masjid and dates ------------------------------------------ */
+.uw-head { display: flex; align-items: flex-end; justify-content: space-between; gap: calc(var(--u) * 4); }
+.uw-head > div { min-width: 0; }
+.uw-name { font-size: calc(var(--u) * 6.2); line-height: 1.04; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uw-tv[dir="rtl"] .uw-name { line-height: 1.35; }
+.uw-city { margin-top: calc(var(--u) * 0.6); color: var(--muted); font-size: calc(var(--u) * 2.6); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.uw-tv[dir="rtl"] .uw-city { letter-spacing: 0; }
+.uw-dates { flex: none; text-align: end; color: var(--muted); font-size: calc(var(--u) * 2.6); line-height: 1.4; white-space: nowrap; }
+.uw-dates strong { display: block; color: var(--ink); font-weight: 600; }
 
-.uw-strip { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: calc(var(--u) * 4); height: calc(var(--u) * 17); padding: calc(var(--u) * 2) calc(var(--u) * 3.6); border: 1px solid var(--line); border-radius: calc(var(--u) * 2.4); background: rgb(0 0 0 / 0.2); }
-.uw-panel { min-width: 0; animation: uw-fade 0.6s ease both; }
+/* ---- Middle row: the clock and the next prayer --------------------------- */
+.uw-now { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: stretch; gap: calc(var(--u) * 5); min-height: 0; }
+.uw-clock { align-self: center; font-size: calc(var(--u) * 23); font-weight: 650; line-height: 0.86; letter-spacing: -0.045em; white-space: nowrap; }
+.uw-clock small { font-size: 0.3em; font-weight: 500; color: var(--muted); margin-inline-start: 0.3em; letter-spacing: 0; }
+.uw-next { display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 2); min-width: 0; min-height: 0; padding: calc(var(--u) * 2.6) calc(var(--u) * 3.8); }
+.uw-next-main { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 3); }
+.uw-next-main > div { min-width: 0; }
+.uw-next-name { margin-top: calc(var(--u) * 0.8); font-size: calc(var(--u) * 8); line-height: 1.05; white-space: nowrap; }
+.uw-tv[dir="rtl"] .uw-next-name { margin-top: calc(var(--u) * 0.4); font-size: calc(var(--u) * 7.6); line-height: 1.25; }
+.uw-next-name span { font-size: 0.45em; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.uw-next-left { margin-top: calc(var(--u) * 1); font-size: calc(var(--u) * 3.4); color: var(--muted); }
+.uw-next-time.is-empty { color: var(--muted); }
+.uw-next-time { flex: none; font-size: calc(var(--u) * 13); font-weight: 700; line-height: 1; letter-spacing: -0.04em; color: var(--mint); }
+.uw-bar { flex: none; height: calc(var(--u) * 0.9); border-radius: 999px; background: rgb(255 255 255 / 0.18); overflow: hidden; }
+.uw-bar i { display: block; height: 100%; border-radius: inherit; background: var(--mint); transition: inline-size 1s linear; }
+
+/* ---- The five prayers ----------------------------------------------------- */
+.uw-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(var(--u) * 2); min-height: 0; }
+.uw-tile { display: flex; flex-direction: column; justify-content: space-between; gap: calc(var(--u) * 0.6); min-width: 0; min-height: 0; padding: calc(var(--u) * 2.2) calc(var(--u) * 2.8); }
+.uw-prayer { display: flex; align-items: baseline; justify-content: space-between; gap: calc(var(--u) * 1.2); font-size: calc(var(--u) * 4.4); line-height: 1.1; white-space: nowrap; }
+.uw-tv[dir="rtl"] .uw-prayer { font-size: calc(var(--u) * 4.6); line-height: 1.25; }
+.uw-prayer span[lang="ar"] { color: var(--muted); font-size: 0.58em; font-weight: 500; }
+.uw-adhan { display: flex; align-items: baseline; justify-content: space-between; gap: calc(var(--u) * 1); }
+.uw-adhan .num { color: var(--muted); font-size: calc(var(--u) * 4); font-weight: 500; }
+.uw-jamaah { display: grid; gap: calc(var(--u) * 0.4); }
+.uw-jamaah .num { font-size: calc(var(--u) * 8.6); font-weight: 700; line-height: 0.95; letter-spacing: -0.04em; }
+.uw-tv[dir="rtl"] .uw-tile .uw-label { font-size: calc(var(--u) * 2.4); }
+.uw-tv[dir="rtl"] .uw-jamaah .num { font-size: calc(var(--u) * 8); }
+.uw-tile.is-next { border-color: var(--mint); background: linear-gradient(180deg, rgb(143 233 220 / 0.2), rgb(143 233 220 / 0.07)), var(--glass); box-shadow: 0 0 0 1px var(--mint); }
+.uw-tile.is-next .uw-jamaah .num, .uw-tile.is-next .uw-jamaah .uw-label { color: var(--mint); }
+.uw-tile.is-past { --ink: rgb(255 255 255 / 0.7); --muted: rgb(255 255 255 / 0.64); color: var(--ink); }
+.uw-empty { grid-column: 1 / -1; display: grid; place-items: center; padding: calc(var(--u) * 4); text-align: center; color: var(--muted); font-size: calc(var(--u) * 3.4); }
+
+/* ---- Bottom strip: Jumuʿah, announcements and the QR code ---------------- */
+.uw-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: calc(var(--u) * 4); height: calc(var(--u) * 18); padding: calc(var(--u) * 1.8) calc(var(--u) * 3.4); }
+.uw-panel { position: relative; min-width: 0; animation: uw-fade 0.6s ease both; }
 @keyframes uw-fade { from { opacity: 0; transform: translateY(calc(var(--u) * 0.8)); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .uw-panel { animation: none; } }
-.uw-panel h2 { margin-top: calc(var(--u) * 0.6); font-size: calc(var(--u) * 4); font-weight: 600; line-height: 1.12; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
-.uw-panel > p:not(.uw-label) { margin-top: calc(var(--u) * 0.6); color: var(--muted); font-size: calc(var(--u) * 2.7); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.uw-slots { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.2) calc(var(--u) * 4); margin-top: calc(var(--u) * 0.8); }
-.uw-slot { font-size: calc(var(--u) * 4.2); font-weight: 650; line-height: 1.1; }
-.uw-slot small { display: block; margin-top: calc(var(--u) * 0.4); color: var(--muted); font-size: 0.5em; font-weight: 500; line-height: 1.2; }
+@media (prefers-reduced-motion: reduce) { .uw-panel { animation: none; } .uw-bar i { transition: none; } }
+.uw-panel h2 { margin-top: calc(var(--u) * 0.5); font-size: calc(var(--u) * 3.8); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.uw-text { margin-top: calc(var(--u) * 0.2); color: var(--muted); font-size: calc(var(--u) * 2.6); line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.uw-slots { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1) calc(var(--u) * 4.5); margin-top: calc(var(--u) * 0.8); }
+.uw-slot { font-size: calc(var(--u) * 4.8); font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; }
+.uw-slot small { display: block; margin-top: calc(var(--u) * 0.5); color: var(--muted); font-size: calc(var(--u) * 2.3); font-weight: 500; line-height: 1.2; letter-spacing: 0; }
+.uw-dots { position: absolute; inset-block-start: calc(var(--u) * 0.8); inset-inline-end: 0; display: flex; gap: calc(var(--u) * 0.7); }
+.uw-dots i { width: calc(var(--u) * 1); height: calc(var(--u) * 1); border-radius: 50%; background: rgb(255 255 255 / 0.3); }
+.uw-dots i.on { background: var(--mint); }
 .uw-qr { display: flex; align-items: center; gap: calc(var(--u) * 2.2); }
-.uw-qr > div:first-child { padding: calc(var(--u) * 1); border-radius: calc(var(--u) * 1.2); background: #fff; line-height: 0; }
-.uw-qr svg { width: calc(var(--u) * 10.5); height: calc(var(--u) * 10.5); }
-.uw-qr strong { display: block; font-size: calc(var(--u) * 2.5); font-weight: 600; }
-.uw-qr span { color: var(--muted); font-size: calc(var(--u) * 2); }
-.uw-dots { display: flex; gap: calc(var(--u) * 0.7); margin-top: calc(var(--u) * 1.2); }
-.uw-dots i { width: calc(var(--u) * 1); height: calc(var(--u) * 1); border-radius: 50%; background: rgb(255 255 255 / 0.25); }
-.uw-dots i.on { background: var(--gold); }
+.uw-qr > div:first-child { padding: calc(var(--u) * 1); border-radius: calc(var(--u) * 1.4); background: #fff; line-height: 0; }
+.uw-qr svg { width: calc(var(--u) * 11); height: calc(var(--u) * 11); }
+.uw-qr > div:last-child { max-width: calc(var(--u) * 36); }
+.uw-qr strong { display: block; font-size: calc(var(--u) * 2.7); font-weight: 600; line-height: 1.2; }
+.uw-qr span { display: block; margin-top: calc(var(--u) * 0.4); color: var(--muted); font-size: calc(var(--u) * 2.2); line-height: 1.25; }
 
-.uw-status { position: absolute; inset-block-start: calc(var(--u) * 1.2); inset-inline: 0; text-align: center; color: var(--gold); font-size: calc(var(--u) * 1.9); }
-.uw-controls { position: absolute; inset-block-end: calc(var(--u) * 1.6); inset-inline-end: calc(var(--u) * 2); display: flex; gap: 0.5rem; opacity: 0; transition: opacity 0.3s; }
+/* ---- Status and controls --------------------------------------------------- */
+.uw-status { position: absolute; z-index: 2; inset-block-start: calc(var(--u) * 0.6); inset-inline: 0; text-align: center; color: var(--mint); font-size: calc(var(--u) * 2.2); font-weight: 600; }
+.uw-controls { position: absolute; z-index: 2; inset-block-end: calc(var(--u) * 1.6); inset-inline-end: calc(var(--u) * 2); display: flex; gap: 0.5rem; opacity: 0; transition: opacity 0.3s; }
 .uw-tv.is-active .uw-controls { opacity: 1; }
-.uw-controls button { padding: 0.55rem 0.9rem; border: 1px solid var(--line); border-radius: 0.6rem; background: rgb(6 42 33 / 0.92); color: var(--paper); font: 600 0.85rem "Inter Variable", system-ui, sans-serif; cursor: pointer; }
-.uw-controls button:hover, .uw-controls button:focus-visible { border-color: var(--gold); outline: none; }
+.uw-controls button { padding: 0.6rem 1.1rem; border: 1px solid rgb(255 255 255 / 0.3); border-radius: 999px; background: rgb(8 14 28 / 0.88); color: #fff; font: 600 0.85rem var(--font-text); cursor: pointer; }
+.uw-controls button:hover, .uw-controls button:focus-visible { border-color: var(--mint); color: var(--mint); outline: none; }
 
-/* Phones and portrait screens: stack, and let the page scroll. */
+/* ---- Phones and portrait screens: stack, and let the page scroll ---------- */
 @media (max-aspect-ratio: 1/1) {
-  .uw-tv { --u: 1vw; position: static; min-height: 100dvh; overflow: visible; cursor: default; font-size: 16px; grid-template-rows: auto; padding: 5vw; }
-  .uw-head, .uw-body, .uw-strip { display: block; height: auto; }
-  .uw-dates { margin-top: 3vw; text-align: start; }
-  .uw-name { font-size: 9vw; }
-  .uw-clock { font-size: 22vw; margin-block: 5vw 4vw; }
-  .uw-next, .uw-table { margin-bottom: 4vw; }
-  .uw-next-name { font-size: 9vw; } .uw-next-time { font-size: 15vw; } .uw-next-left { font-size: 5vw; }
-  .uw-prayer { font-size: 6vw; } .uw-adhan { font-size: 5vw; } .uw-jamaah { font-size: 7vw; }
-  .uw-row { padding-block: 3.2vw; }
-  .uw-label { font-size: 3.4vw; } .uw-city, .uw-dates { font-size: 4vw; }
-  .uw-panel h2 { font-size: 6vw; } .uw-panel > p:not(.uw-label) { font-size: 4.2vw; } .uw-slot { font-size: 7vw; }
-  .uw-qr { margin-top: 5vw; } .uw-qr svg { width: 26vw; height: 26vw; } .uw-qr strong { font-size: 4.4vw; } .uw-qr span { font-size: 3.6vw; }
-  .uw-controls { position: static; opacity: 1; margin-top: 5vw; }
+  .uw-tv { --u: 1vw; position: relative; min-height: 100dvh; overflow: visible; cursor: default; font-size: 16px; grid-template-rows: auto; gap: 5vw; padding: 6vw 5vw; }
+  .uw-sky { position: fixed; }
+  .uw-head, .uw-now, .uw-strip { display: block; height: auto; }
+  .uw-name { font-size: 9vw; white-space: normal; }
+  .uw-city, .uw-dates { font-size: 4vw; }
+  .uw-dates { margin-top: 3vw; text-align: start; white-space: normal; }
+  .uw-clock { font-size: 24vw; margin-block: 2vw 6vw; }
+  .uw-next { padding: 5vw; gap: 4vw; }
+  .uw-next-name { font-size: 9vw; } .uw-next-time { font-size: 15vw; } .uw-next-left { font-size: 4.6vw; }
+  .uw-bar { height: 1.6vw; }
+  .uw-label, .uw-tv[dir="rtl"] .uw-label { font-size: 3.4vw; }
+  .uw-tiles { grid-template-columns: minmax(0, 1fr); gap: 2.4vw; }
+  .uw-tile { display: grid; grid-template-columns: minmax(0, 1.2fr) auto auto; align-items: center; gap: 5vw; padding: 3.6vw 4.4vw; }
+  .uw-prayer, .uw-tv[dir="rtl"] .uw-prayer { justify-content: flex-start; flex-wrap: wrap; gap: 0 2.4vw; font-size: 6vw; }
+  .uw-adhan, .uw-jamaah { display: grid; gap: 0.6vw; justify-items: end; }
+  .uw-adhan .num { font-size: 5vw; } .uw-jamaah .num { font-size: 7vw; }
+  .uw-glass { border-radius: 4vw; }
+  .uw-strip { padding: 5vw; }
+  .uw-panel h2 { font-size: 6vw; } .uw-text { font-size: 4.2vw; }
+  .uw-slot { font-size: 7.4vw; } .uw-slot small { font-size: 3.8vw; }
+  .uw-dots i { width: 2vw; height: 2vw; }
+  .uw-qr { margin-top: 6vw; gap: 4vw; } .uw-qr svg { width: 26vw; height: 26vw; } .uw-qr > div:first-child { padding: 2vw; border-radius: 3vw; }
+  .uw-qr > div:last-child { max-width: none; } .uw-qr strong { font-size: 4.4vw; } .uw-qr span { font-size: 3.6vw; }
+  .uw-status { position: static; font-size: 3.6vw; }
+  .uw-controls { position: relative; z-index: 1; inset: auto; opacity: 1; }
 }
